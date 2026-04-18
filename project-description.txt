@@ -1,0 +1,93 @@
+Build a web app called Foodie Swipe — a "Tinder for food" that helps solo users or groups decide what to eat together by swiping through food cards.
+
+Screen 1 — Onboarding / Setup
+A warm, inviting landing screen with the app name and a short tagline like "Swipe. Match. Eat."
+The user fills in:
+
+Username (required text input)
+Preferences (optional multi-select pill toggles): Sweet, Savory, Breakfast, Snack, Healthy, Asian, Italian, Fast Food
+Dietary restrictions (optional multi-select pill toggles): Vegan, Vegetarian, Gluten-free, Dairy-free, Nut allergy, Halal
+Dislikes (optional free-text tag input where user types an ingredient and hits enter to add it as a dismissible tag — e.g. "tomato", "lamb", "olives")
+
+Below the form, two large mode buttons:
+
+Singleplayer — goes directly to the swipe screen
+Multiplayer — expands into two options: Create Room and Join Room
+
+Use the free TheMealDB API (https://www.themealdb.com/api/json/v1/1/) to fetch meals. Filter the deck based on the user's selected preferences and restrictions. Fetch from multiple category endpoints to get ~30 varied cards. Filter out any meals whose ingredients include items from the user's dislikes list (check against the ingredient fields returned by the detail endpoint /lookup.php?i={idMeal}).
+
+Screen 2 — Singleplayer Swipe
+A full-screen swipe interface:
+
+Large food photo taking up ~60% of the screen height, full-width, with rounded bottom corners
+Dish name in a bold serif font below the image
+Category tags as small pill badges (e.g. "Chicken", "Italian")
+Swipe up (or tap a chevron) to reveal an expanded detail panel that slides up like a bottom sheet — showing: full ingredient list, a short description/area tag, and a "View full recipe" link to TheMealDB
+Swipe right or tap ✓ to like
+Swipe left or tap ✗ to skip
+Show a green "YUM! 🍴" stamp overlay on right swipe, red "NOPE" on left swipe, with a slight card rotation animation
+Cards stack visually — top 2 peeking cards behind the active one
+
+On like → immediately show a Match Screen (a celebratory full-screen popup or new screen):
+
+Large food photo
+Dish name + tags
+Two buttons: "View Recipe" (links to TheMealDB recipe page) and "Find Delivery" (links to a Google search for [dish name] delivery near me)
+A "Keep Swiping" button to go back and continue if they want to find more options
+
+
+Screen 3 — Create Room (Multiplayer)
+
+Generates a random 4-6 character uppercase room code (e.g. PIZZA)
+Displays the code large and bold, centered on screen
+A "Copy invite link" button that copies https://[appurl]/?room=PIZZA to clipboard
+A shareable link displayed below the code
+A list of joined players that updates in real time as others join (show username + a colored avatar initial)
+A "Start Game" button (only visible/enabled to the host) that activates once at least 2 players have joined
+Use Socket.io on a lightweight Express backend for real-time room sync
+
+
+Screen 4 — Join Room (Multiplayer)
+
+A single input for the room code (auto-uppercase, max 6 chars)
+If the user arrived via an invite link, pre-fill the code automatically from the URL query param
+A "Join" button — on success, navigates to the room lobby (same waiting screen as Screen 3 but without the Start button)
+Show an error state if the room code doesn't exist
+
+
+Screen 5 — Multiplayer Swipe
+
+Same swipe UI as singleplayer
+All players in the room receive the same shuffled deck (deck is generated once by the host on game start and broadcast to all via Socket.io)
+Each player swipes independently at their own pace
+A subtle top bar shows room code + a row of player avatars with a small ✓ indicator once a player has liked a particular dish
+When ALL players swipe right on the same dish → trigger a group match:
+
+Full-screen celebratory animation (confetti burst)
+Show the dish name, photo, and "The group has spoken! 🎉"
+Same two buttons: "View Recipe" and "Find Delivery"
+A "Keep Swiping" option to continue looking for more matches
+
+
+If players exhaust the deck with no match, show a friendly "No match found 😅" screen with a "Shuffle new deck" button
+
+
+Design
+
+Dark theme throughout — deep charcoal/near-black background (#0f0e0d)
+Warm amber/orange accent (#f5a623) for buttons, active pills, and highlights
+Card surface: slightly lighter dark (#1c1a18) with a warm subtle border
+Typography: bold serif display font (e.g. Playfair Display or Lora) for dish names, clean sans-serif for UI text
+Smooth swipe physics using framer-motion
+Fully mobile-first responsive — the app should feel native on a phone screen
+Micro-interactions: pill toggles animate on select, room code has a subtle pulse, match screen has a confetti burst using canvas-confetti
+
+
+Tech stack
+
+React + Vite (frontend)
+Express + Socket.io (backend, minimal — only needed for multiplayer room state)
+TheMealDB free API (no key needed)
+framer-motion for swipe and transition animations
+canvas-confetti for match celebration
+No database — all room state lives in memory on the server
